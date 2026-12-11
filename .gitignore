@@ -29,6 +29,7 @@ yarn-error.log*
 /public/static/words.txt
 .sisyphus
 .superpowers
+.workbuddy
 docs/superpowers
 
 # ONNX model files
