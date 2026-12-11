@@ -404,14 +404,8 @@ export async function isIllustBookmarked(id) {
 }
 
 export async function isUserFollowed(id) {
-  const key = `isFollowed.${id}`
-  let res = await getCache(key)
-  if (res === void 0) {
-    const { data } = await doGet(`/ajax/user/${id}?_vercel_no_cache=1&_t=${Date.now()}`)
-    res = !!data?.isFollowed
-    setCache(key, res, 60 * 30)
-  }
-  return res
+  const { data } = await doGet(`/ajax/user/${id}?_vercel_no_cache=1&_t=${Date.now()}`)
+  return data?.isFollowed ?? data?.body?.isFollowed
 }
 
 export async function addBookmark(illust_id) {
@@ -445,25 +439,20 @@ export async function removeBookmark(bookmark_id) {
   })
 }
 
-export async function addFollow(user_id) {
+export async function addFollow(user_id, restrict = 'public') {
   return doPost('/bookmark_add.php', {}, {
     body: objectToQueryString({
       mode: 'add',
       type: 'user',
       user_id,
       tag: '',
-      restrict: 0,
+      restrict: restrict === 'private' ? 1 : 0,
       format: 'json',
     }).slice(1),
     headers: {
       'accept': 'application/json',
       'content-type': 'application/x-www-form-urlencoded; charset=utf-8',
     },
-  }).then(res => {
-    if (!res.error) {
-      setCache(`isFollowed.${user_id}`, true, 60 * 30)
-    }
-    return res
   })
 }
 
@@ -478,10 +467,5 @@ export async function removeFollow(user_id) {
       'accept': 'application/json',
       'content-type': 'application/x-www-form-urlencoded; charset=utf-8',
     },
-  }).then(res => {
-    if (!res.error) {
-      setCache(`isFollowed.${user_id}`, false, 60 * 30)
-    }
-    return res
   })
 }

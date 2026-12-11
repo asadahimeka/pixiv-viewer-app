@@ -17,7 +17,7 @@
       </div>
       <div class="ia-right">
         <van-skeleton class="skeleton" title avatar :row="5" avatar-size="42px" :loading="loading">
-          <NovelMeta is-novel :artwork="artwork" />
+          <NovelMeta is-novel :artwork="artwork" @update-author-follow="updateAuthorFollow" />
         </van-skeleton>
         <div v-if="!loading" class="series-btns">
           <van-button v-if="novelText.prev" color="#7232dd" size="small" plain block @click="toNovel(novelText.prev.id)">
@@ -400,6 +400,11 @@ export default {
             duration: 3000,
           })
         }
+      }
+    },
+    updateAuthorFollow(val) {
+      if (this.artwork.author && typeof val === 'boolean') {
+        this.$set(this.artwork.author, 'is_followed', val)
       }
     },
     async getArtwork(id) {

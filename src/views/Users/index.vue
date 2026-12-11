@@ -28,18 +28,12 @@
                 </div>
               </div>
             </h2>
-            <div class="follow_btn" :class="{isFollowed}">
-              <van-button
-                v-if="showFollowBtn"
-                v-longpress="followUserPrivate"
-                size="small"
-                :plain="!isFollowed"
-                :color="isFollowed ? 'linear-gradient(60deg, #96deda 0%, #50c9c3 100%)' : '#4E4F97'"
-                :loading="favLoading"
-                @click="toggleFollow()"
-              >
-                {{ isFollowed ? $t('user.followed') : $t('user.follow') }}
-              </van-button>
+            <div class="follow_btn">
+              <FollowButton
+                :user-id="userInfo.id"
+                :followed="Boolean(userInfo.is_followed)"
+                @change="$set(userInfo, 'is_followed', $event)"
+              />
             </div>
             <div class="share_btn" @click="share">
               <Icon class="icon" name="share" />
@@ -258,12 +252,12 @@
 import { mapGetters } from 'vuex'
 import { Dialog } from '@/lib/vant-apis'
 import _ from '@/lib/lodash'
-import api, { localApi } from '@/api'
+import api from '@/api'
 import platform from '@/platform'
-import store from '@/store'
 import { getCache, setCache } from '@/utils/storage/siteCache'
 import { copyText, dealStatusBarOnLeave, dealStatusBarOnEnter } from '@/utils'
 import TopBar from '@/components/TopBar'
+import FollowButton from '@/components/FollowButton.vue'
 import AuthorIllusts from './components/AuthorIllusts'
 import AuthorIllustSeries from './components/AuthorIllustSeries'
 import AuthorNovelSeries from './components/AuthorNovelSeries.vue'
@@ -273,8 +267,6 @@ import AuthorNovels from './components/AuthorNovels.vue'
 import FavoriteNovels from './components/FavoriteNovels.vue'
 import AuthorCollections from './components/AuthorCollections.vue'
 import AuthorTwitterMedia from './components/AuthorTwitterMedia.vue'
-
-const { isDefFollowPrivate, isLongpressPrivateFollow } = store.state.appSetting
 
 export default {
   name: 'Users',
@@ -287,6 +279,7 @@ export default {
   },
   components: {
     TopBar,
+    FollowButton,
     AuthorIllusts,
     FavoriteIllusts,
     AuthorNovels,
@@ -320,7 +313,6 @@ export default {
       commentHeight: 0,
       notFromArtwork: true,
       activeTab: 'illusts',
-      favLoading: false,
     }
   },
   head() {
@@ -338,14 +330,6 @@ export default {
         return url.replace('https://x.com/', '').replace('https://twitter.com/', '')
       }
       return null
-    },
-    showFollowBtn() {
-      if (!localApi.APP_CONFIG.useLocalAppApi) return false
-      const id = this.$store.state?.user?.id
-      return id && id != this.userInfo.id
-    },
-    isFollowed() {
-      return this.userInfo.is_followed
     },
     isCurrentUser() {
       const id = this.$store.state?.user?.id
@@ -408,62 +392,6 @@ export default {
           () => this.$toast(this.$t('tips.copylink.succ')),
           err => this.$toast(this.$t('tips.copy_err') + err)
         )
-      }
-    },
-    updateAuthorFollow(val) {
-      if (typeof val != 'boolean') return
-      this.userInfo.is_followed = val
-    },
-    async togggleFollowCache(bool) {
-      const itemKey = `memberInfo_${this.userInfo.id}`
-      const user = await getCache(itemKey)
-      if (user) {
-        user.is_followed = bool
-        await setCache(itemKey, user, 60 * 60 * 6)
-      }
-    },
-    followUserPrivate() {
-      if (this.isFollowed) return
-      if (isLongpressPrivateFollow) {
-        this.toggleFollow('private')
-        return
-      }
-      Dialog.confirm({
-        message: this.$t('U7uqf6LXov5GP4PvkrnFk'),
-        lockScroll: false,
-        closeOnPopstate: true,
-        cancelButtonText: this.$t('common.cancel'),
-        confirmButtonText: this.$t('common.confirm'),
-      }).then(res => {
-        if (res == 'confirm') {
-          this.toggleFollow('private')
-        }
-      }).catch(() => {})
-    },
-    async toggleFollow(restrict) {
-      this.favLoading = true
-      if (this.isFollowed) {
-        const isOk = await localApi.userFollowDelete(this.userInfo.id)
-        this.favLoading = false
-        if (isOk) {
-          this.userInfo.is_followed = false
-          this.togggleFollowCache(false)
-        } else {
-          this.$toast(this.$t('user.unfollow_fail'))
-        }
-      } else {
-        if (!restrict && isDefFollowPrivate) {
-          restrict = 'private'
-        }
-        const isOk = await localApi.userFollowAdd(this.userInfo.id, restrict)
-        this.favLoading = false
-        if (isOk) {
-          this.userInfo.is_followed = true
-          this.togggleFollowCache(true)
-          if (restrict == 'private') this.$toast(this.$t('QcXruM7VMaBz-9zcw5wtD'))
-        } else {
-          this.$toast(this.$t('user.follow_fail'))
-        }
       }
     },
     async getMemberInfo(id) {
