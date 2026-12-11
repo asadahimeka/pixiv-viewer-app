@@ -27,9 +27,18 @@
             {{ artwork.series.title }}
           </router-link>
         </div>
-        <div class="author" :class="{ is_followed: artwork.author.is_followed }" @click="toAuthor(artwork.author.id)">
-          <Pximg v-if="hidePIDMask" class="avatar" nobg :src="artwork.author.avatar" alt="" />
-          {{ artwork.author.name }}
+        <div class="author-row">
+          <div class="author" :class="{ is_followed: artwork.author.is_followed }" @click="toAuthor(artwork.author.id)">
+            <Pximg v-if="hidePIDMask" class="avatar" nobg :src="artwork.author.avatar" alt="" />
+            {{ artwork.author.name }}
+          </div>
+          <FollowButton
+            v-if="artwork.author.id"
+            :key="artwork.id"
+            :user-id="artwork.author.id"
+            :followed="Boolean(artwork.author.is_followed)"
+            @change="$emit('update-author-follow', $event)"
+          />
         </div>
       </div>
     </div>
@@ -241,6 +250,7 @@ import { getCache, setCache, toggleBookmarkCache } from '@/utils/storage/siteCac
 import { isAiIllust } from '@/utils/filter'
 import { getArtworkFileName } from '@/store/actions/filename'
 import { COMMON_IMAGE_PROXY } from '@/consts'
+import FollowButton from '@/components/FollowButton.vue'
 import CommentsArea from './Comment/CommentsArea.vue'
 import MangaTranslateSettings from './MangaTranslateSettings.vue'
 
@@ -258,6 +268,7 @@ export default {
   name: 'ArtworkMeta',
   components: {
     CommentsArea,
+    FollowButton,
     MangaTranslateSettings,
   },
   props: {
@@ -795,6 +806,12 @@ export default {
         // text-overflow: ellipsis;
       }
 
+      .author-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
       .author {
         font-size: 22px;
         color: #9b9b9b;
@@ -813,8 +830,10 @@ export default {
 
     &.is_novel,
     &.hidePIDMask {
-      .author {
+      .author-row {
         margin-top 20px
+      }
+      .author {
         font-size 24px
         line-height 1.2
         color #666
@@ -829,10 +848,12 @@ export default {
     }
 
     &.hidePIDMask {
+      .author-row {
+        margin-top 0.2rem
+      }
       .author {
         display flex
         align-items center
-        margin-top 0.2rem
         margin-left 0
         line-height 1.5
       }

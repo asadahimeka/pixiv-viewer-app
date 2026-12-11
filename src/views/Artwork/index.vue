@@ -378,8 +378,9 @@ export default {
       }
     },
     updateAuthorFollow(val) {
-      if (typeof val != 'boolean') return
-      this.artwork.author.is_followed = val
+      if (this.artwork.author && typeof val === 'boolean') {
+        this.$set(this.artwork.author, 'is_followed', val)
+      }
     },
     async getArtwork(id) {
       await this.$nextTick()

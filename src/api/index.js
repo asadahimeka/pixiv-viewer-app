@@ -144,6 +144,7 @@ const parseNovel = data => {
       id: data.user.id,
       name: data.user.name,
       avatar: imgProxy(data.user.profile_image_urls.medium),
+      is_followed: data.user.is_followed,
     },
     created: data.create_date,
     count: data.page_count,
@@ -452,6 +453,10 @@ export const localApi = {
     } catch (error) {
       return false
     }
+  },
+  async userFollowStatus(id) {
+    const res = await get('/member', { id })
+    return res?.user?.is_followed
   },
   async userFollowDelete(id) {
     if (!id) return false
