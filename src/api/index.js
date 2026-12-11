@@ -7,6 +7,7 @@ import { i18n } from '@/i18n'
 import { filterCensoredIllusts, filterCensoredNovels, isBlockTagHit, mintFilter } from '@/utils/filter'
 import { PXIMG_PROXY_BASE, PIXIV_NOW_URL, PIXIV_NEXT_URL, COMMON_PROXY, COMMON_IMAGE_PROXY, PXIMG_PID_BASE } from '@/consts'
 import { setProperFontSize } from '@/utils'
+import { normalizeApiError } from '@/api/client/initError'
 
 const isSupportWebP = (() => {
   try {
@@ -267,11 +268,15 @@ export function parseWebPopularIllust(d) {
 }
 
 function handleErrMsg(res) {
+  if (res.localApiInitFail) {
+    return i18n.t('tip.local_api_init_fail', [normalizeApiError(res.error, 0)])
+  }
   const isRateLimitCode = res.error?.response?.status == 429
   const err = res.error?.response?.data?.error || res.error?.error || res.error
   let msg = err?.message || err?.user_message || err
   if (msg == 'Rate Limit' || isRateLimitCode) msg = i18n.t('tip.rate_limit')
-  return msg
+  const normalized = normalizeApiError(msg)
+  return normalized || i18n.t('tip.unknown_err')
 }
 
 function decodeCFEmail(encodedString) {
@@ -311,6 +316,7 @@ export const localApi = {
     useApiProxy: false,
     useLocalAppApi: false,
   },
+  initError: null,
   isLoggedIn() {
     return Boolean(localApi.APP_CONFIG.useLocalAppApi)
   },

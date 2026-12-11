@@ -783,6 +783,7 @@
     "downloading": "Descargando",
     "rate_limit": "Se superó el límite de API. Vuelve a intentarlo más tarde.",
     "unknown_err": "Error desconocido",
+    "local_api_init_fail": "No se pudo inicializar la sesión de Pixiv: {0}. Las funciones relacionadas no están disponibles temporalmente. Compruebe su conexión o inicie sesión de nuevo.",
     "dl_bad_fd": "Excepción en el manejo del archivo. Inténtelo de nuevo.",
     "dl_bad_name": "No se puede guardar con el nombre de archivo actual; verifique descargar la plantilla de nombre de archivo",
     "dl_busy": "El archivo está ocupado, inténtalo de nuevo más tarde.",

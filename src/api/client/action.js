@@ -378,6 +378,7 @@ async function getActionMap() {
     return actionMap
   } catch (err) {
     console.log('Start err:', err)
+    throw err
   }
 }
 

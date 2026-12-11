@@ -783,6 +783,7 @@
     "downloading": "Baixando",
     "rate_limit": "Limite de API excedido. Tente novamente mais tarde",
     "unknown_err": "Erro desconhecido",
+    "local_api_init_fail": "Falha ao inicializar o login do Pixiv: {0}. Os recursos relacionados estão temporariamente indisponíveis. Verifique sua conexão ou faça login novamente.",
     "dl_bad_fd": "Exceção de identificador de arquivo. Tente novamente",
     "dl_bad_name": "Não foi possível salvar com o nome de arquivo atual. Verifique o modelo de nome de arquivo para download",
     "dl_busy": "O arquivo está ocupado, tente novamente mais tarde",

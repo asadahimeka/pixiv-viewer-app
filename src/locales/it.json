@@ -782,6 +782,7 @@
     "downloading": "Download",
     "rate_limit": "Limite API superato, riprova più tardi",
     "unknown_err": "Errore sconosciuto",
+    "local_api_init_fail": "Inizializzazione dell'accesso a Pixiv non riuscita: {0}. Le funzioni correlate non sono temporaneamente disponibili. Controlla la rete o accedi di nuovo.",
     "dl_bad_fd": "Eccezione gestione file, riprova",
     "dl_bad_name": "Impossibile salvare con il nome file corrente, controlla il modello di nome file di download",
     "dl_busy": "Il file è occupato, riprova più tardi",

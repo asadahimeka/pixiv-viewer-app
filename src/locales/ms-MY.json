@@ -783,6 +783,7 @@
     "downloading": "Memuat turun",
     "rate_limit": "Had API melebihi, sila cuba sebentar lagi",
     "unknown_err": "Kesalahan yang tidak diketahui",
+    "local_api_init_fail": "Gagal memulakan log masuk Pixiv: {0}. Ciri berkaitan tidak tersedia buat sementara waktu. Sila semak rangkaian anda atau log masuk semula.",
     "dl_bad_fd": "Pengecualian pemegang fail, sila cuba lagi",
     "dl_bad_name": "Tidak dapat menyimpan dengan nama fail semasa, sila semak muat turun templat nama fail",
     "dl_busy": "Fail telah diduduki, sila cuba sebentar lagi",

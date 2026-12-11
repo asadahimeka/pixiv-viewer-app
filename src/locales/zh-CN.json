@@ -804,7 +804,8 @@
     "downloaded": "下载完成",
     "downloading": "下载中",
     "rate_limit": "API 超限，请稍后再试",
-    "unknown_err": "未知错误"
+    "unknown_err": "未知错误",
+    "local_api_init_fail": "Pixiv 登录态初始化失败：{0}。相关功能暂时不可用，请检查网络或重新登录。"
   },
   "tips": {
     "click_view": "点击查看",

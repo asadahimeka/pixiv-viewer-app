@@ -783,6 +783,7 @@
     "downloading": "下載中",
     "rate_limit": "API 超出限制，請稍後重試",
     "unknown_err": "未知錯誤",
+    "local_api_init_fail": "Pixiv 登錄狀態初始化失敗：{0}。相關功能暫時無法使用，請檢查網路或重新登入。",
     "dl_bad_fd": "文件句柄異常，請重試",
     "dl_bad_name": "無法用目前檔名儲存，請檢查下載檔名模板",
     "dl_busy": "文件被佔用，請稍後重試",

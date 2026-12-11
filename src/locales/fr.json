@@ -783,6 +783,7 @@
     "downloading": "Téléchargement",
     "rate_limit": "Limite d'API dépassée, veuillez réessayer plus tard",
     "unknown_err": "Erreur inconnue",
+    "local_api_init_fail": "Échec de l'initialisation de la connexion Pixiv : {0}. Les fonctionnalités associées sont temporairement indisponibles. Vérifiez votre réseau ou reconnectez-vous.",
     "dl_bad_fd": "Exception de descripteur de fichier, veuillez réessayer",
     "dl_bad_name": "Impossible d'enregistrer avec le nom de fichier actuel. Veuillez vérifier le modèle de nom de fichier téléchargé.",
     "dl_busy": "Le fichier est occupé, veuillez réessayer plus tard",

@@ -783,6 +783,7 @@
     "downloading": "Downloading",
     "rate_limit": "API limit exceeded, please try again later",
     "unknown_err": "Unknown Error",
+    "local_api_init_fail": "Failed to initialize Pixiv login: {0}. Related features are temporarily unavailable, please check your network or log in again.",
     "dl_bad_fd": "File handle exception, please try again",
     "dl_bad_name": "Unable to save with current file name, please check download file name template",
     "dl_busy": "The file is occupied, please try again later",

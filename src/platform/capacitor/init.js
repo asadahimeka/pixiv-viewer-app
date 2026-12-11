@@ -38,6 +38,7 @@ import { loadCustomFont } from '@/utils/font'
 import { initBookmarkCache } from '@/utils/storage/siteCache'
 import { login } from '@/api/client/login'
 import { trackEvent, checkDlEnvCompat } from '@/utils'
+import { normalizeApiError } from '@/api/client/initError'
 import platform from '..'
 
 setStatusBar()
@@ -93,9 +94,20 @@ async function initLocalApi() {
   localApi.APP_CONFIG = config
   if (!config.useLocalAppApi) return
   document.querySelector('#ldio-loading .ldio-content')?.insertAdjacentHTML('beforeend', `<p class="ldio-title" style="top:180px;font-size:14px">${i18n.t('hyCctySRvfcddmi6nVh9b')}</p>`)
-  localApi.actionMap = await getActionMap()
+  // 只把 getActionMap 包进try：它失败属于登录态问题，需保留 useLocalAppApi（不回退）
+  // 并把原始原因挂到 localApi 上，由 http.js / handleErrMsg 展示给用户。
+  // initBookmarkCache 与登录态无关，必须留在 try 外，否则它的一次失败会被
+  // 误判成登录初始化失败并覆盖 initError。
+  try {
+    localApi.actionMap = await getActionMap()
+    window.umami?.track('initLocalApi')
+  } catch (err) {
+    localApi.actionMap = {}
+    localApi.initError = err
+    console.log('local api init failed: ', err)
+    trackEvent('local_api_init_fail', { msg: normalizeApiError(err, 300) })
+  }
   await initBookmarkCache()
-  window.umami?.track('initLocalApi')
 }
 
 async function initSetting() {

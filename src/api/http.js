@@ -32,14 +32,16 @@ axios.interceptors.response.use(
 
 export async function get(url, params = {}, config = {}) {
   console.log('=== get: ', url, params)
+  const useLocal = localApi.APP_CONFIG.useLocalAppApi && url.startsWith('/')
+  if (useLocal && !localApi.actionMap?.[url]) {
+    const err = localApi.initError || new Error(`local api unavailable: ${url}`)
+    console.error('=== get local api init error: ', err)
+    return { error: err, localApiInitFail: true }
+  }
   try {
     const res = await retry(async () => {
-      let resp
-      if (localApi.APP_CONFIG.useLocalAppApi && url.startsWith('/')) {
-        resp = await localApi.actionMap[url]({ query: params, ...config })
-        return resp
-      }
-      resp = await axios.get(url, { params, ...config })
+      if (useLocal) { return await localApi.actionMap[url]({ query: params, ...config }) }
+      const resp = await axios.get(url, { params, ...config })
       return resp.data
     })
 

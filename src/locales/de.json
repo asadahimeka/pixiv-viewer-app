@@ -783,6 +783,7 @@
     "downloading": "wird heruntergeladen",
     "rate_limit": "API-Limit überschritten, bitte versuchen Sie es später noch einmal",
     "unknown_err": "Unbekannter Fehler",
+    "local_api_init_fail": "Pixiv-Anmeldung konnte nicht initialisiert werden: {0}. Zugehörige Funktionen sind vorübergehend nicht verfügbar. Bitte prüfen Sie Ihre Netzwerkverbindung oder melden Sie sich erneut an.",
     "dl_bad_fd": "Dateihandle-Ausnahme, bitte versuchen Sie es erneut",
     "dl_bad_name": "Das Speichern mit dem aktuellen Dateinamen ist nicht möglich. Bitte überprüfen Sie die Dateinamenvorlage zum Herunterladen",
     "dl_busy": "Die Datei ist belegt. Bitte versuchen Sie es später erneut",
