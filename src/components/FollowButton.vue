@@ -16,7 +16,14 @@
 
 <script>
 import { localApi } from '@/api'
-import { addFollow, existsSessionId, isUserFollowed, removeFollow } from '@/api/user'
+import {
+  addFollow,
+  existsSessionId,
+  FOLLOW_STATUS_CACHE_TTL,
+  followStatusCacheKey,
+  isUserFollowed,
+  removeFollow,
+} from '@/api/user'
 import { Dialog } from '@/lib/vant-apis'
 import { getCache, setCache } from '@/utils/storage/siteCache'
 
@@ -73,7 +80,11 @@ export default {
   methods: {
     async readStatus({ userId, useAppApi }) {
       try {
+        const key = followStatusCacheKey(userId)
+        const cached = await getCache(key)
+        if (typeof cached === 'boolean') return cached
         const value = await (useAppApi ? localApi.userFollowStatus(userId) : isUserFollowed(userId))
+        if (typeof value === 'boolean') await setCache(key, value, FOLLOW_STATUS_CACHE_TTL)
         return typeof value === 'boolean' ? value : null
       } catch (error) {
         return null
@@ -132,8 +143,13 @@ export default {
         if (useAppApi) {
           success = await (follow ? localApi.userFollowAdd(userId, visibility) : localApi.userFollowDelete(userId))
         } else {
-          await (follow ? addFollow(userId, visibility) : removeFollow(userId))
-          success = await this.readStatus(target) === follow
+          const res = await (follow ? addFollow(userId, visibility) : removeFollow(userId))
+          success = !res.error && !res.data?.error
+          if (!success) {
+            // 接口报错可能只是「已关注/未关注」的重复操作，绕过缓存查询真实状态再判定
+            const current = await isUserFollowed(userId)
+            success = current === follow
+          }
         }
 
         if (target !== this.target) return
@@ -145,7 +161,8 @@ export default {
         this.status = follow
         this.$emit('change', follow)
         if (follow && visibility === 'private') this.$toast(this.$t('QcXruM7VMaBz-9zcw5wtD'))
-        if (useAppApi) await setCache(`member_is_followed_${userId}`, follow)
+        await setCache(`member_is_followed_${userId}`, follow)
+        await setCache(followStatusCacheKey(userId), follow, FOLLOW_STATUS_CACHE_TTL)
         const key = `memberInfo_${userId}`
         const member = await getCache(key)
         if (member) await setCache(key, { ...member, is_followed: follow }, 60 * 60 * 6)

@@ -244,7 +244,7 @@ import _ from '@/lib/lodash'
 import store from '@/store'
 import { copyText, downloadFile, formatIntlDate, formatIntlNumber } from '@/utils'
 import { isCNLocale } from '@/i18n'
-import { isIllustBookmarked, addBookmark, removeBookmark } from '@/api/user'
+import { isIllustBookmarked, addBookmark, removeBookmark, FOLLOW_STATUS_CACHE_TTL, followStatusCacheKey } from '@/api/user'
 import { getBookmarkRestrictTags, localApi } from '@/api'
 import { getCache, setCache, toggleBookmarkCache } from '@/utils/storage/siteCache'
 import { isAiIllust } from '@/utils/filter'
@@ -432,6 +432,7 @@ export default {
       }
       this.$emit('update-author-follow', true)
       await setCache(isFollowedCacheKey, true)
+      await setCache(followStatusCacheKey(this.artwork.author.id), true, FOLLOW_STATUS_CACHE_TTL)
       const itemKey = `memberInfo_${this.artwork.author.id}`
       const user = await getCache(itemKey)
       if (user) {

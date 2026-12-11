@@ -65,6 +65,7 @@ import { mapGetters } from 'vuex'
 import _ from '@/lib/lodash'
 import store from '@/store'
 import { getBookmarkRestrictTags, localApi } from '@/api'
+import { FOLLOW_STATUS_CACHE_TTL, followStatusCacheKey } from '@/api/user'
 import { getCache, setCache, toggleBookmarkCache } from '@/utils/storage/siteCache'
 import { isAiIllust } from '@/utils/filter'
 import { fancyboxShow, downloadFile, directPreviewShow, isDirectPreviewEnabled } from '@/utils'
@@ -168,6 +169,7 @@ export default {
         return
       }
       await setCache(isFollowedCacheKey, true)
+      await setCache(followStatusCacheKey(this.artwork.author.id), true, FOLLOW_STATUS_CACHE_TTL)
       const itemKey = `memberInfo_${this.artwork.author.id}`
       const user = await getCache(itemKey)
       if (user) {

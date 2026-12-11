@@ -180,6 +180,7 @@ import _ from '@/lib/lodash'
 import { mapGetters } from 'vuex'
 import { Dialog, ImagePreview } from '@/lib/vant-apis'
 import api, { getBookmarkRestrictTags, localApi } from '@/api'
+import { FOLLOW_STATUS_CACHE_TTL, followStatusCacheKey } from '@/api/user'
 import store, { novelTextConfig } from '@/store'
 import platform from '@/platform'
 import { getArtworkFileName } from '@/store/actions/filename'
@@ -475,6 +476,7 @@ export default {
       }
       this.artwork.author.is_followed = true
       await setCache(isFollowedCacheKey, true)
+      await setCache(followStatusCacheKey(this.artwork.author.id), true, FOLLOW_STATUS_CACHE_TTL)
       const itemKey = `memberInfo_${this.artwork.author.id}`
       const user = await getCache(itemKey)
       if (user) {

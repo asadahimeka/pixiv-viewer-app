@@ -403,6 +403,10 @@ export async function isIllustBookmarked(id) {
   return res
 }
 
+// 关注状态短缓存（秒），切换关注时会在 FollowButton 中立即覆盖
+export const FOLLOW_STATUS_CACHE_TTL = 120
+export const followStatusCacheKey = id => `followStatus_${id}`
+
 export async function isUserFollowed(id) {
   const { data } = await doGet(`/ajax/user/${id}?_vercel_no_cache=1&_t=${Date.now()}`)
   return data?.isFollowed ?? data?.body?.isFollowed
